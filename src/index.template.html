@@ -149,6 +149,7 @@ button:disabled{cursor:default}
 .dmeta{color:var(--ink);font-size:18px;margin-top:16px;display:grid;grid-template-columns:auto auto;gap:2px 16px;text-align:left}
 .dmeta b{text-align:right}
 .ditems{color:var(--muted);font-size:15px;margin-top:8px}
+.undo{margin-top:14px;min-height:44px;padding:0 16px;border-radius:12px;background:transparent;border:1.5px solid var(--bad);color:var(--bad);font-weight:750;font-size:15px;flex:none}
 .donebar{background:var(--bar);padding:10px 12px calc(12px + env(safe-area-inset-bottom));flex:none}
 /* Übersicht + Einstellungen */
 .body{flex:1;overflow-y:auto;padding:12px 12px calc(28px + env(safe-area-inset-bottom));-webkit-overflow-scrolling:touch}
@@ -190,6 +191,7 @@ h2{font-size:18px;margin:20px 2px 8px}
 .btn{min-height:44px;padding:0 14px;border-radius:12px;background:var(--bar);color:#fff;font-weight:700;font-size:15px;display:inline-flex;align-items:center;justify-content:center;gap:6px}
 .btn.light{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
 .btn.red{background:transparent;color:var(--bad);border:1.5px solid var(--bad)}
+.btn.del{background:var(--bad);color:var(--bg)}
 .pset{display:grid;grid-template-columns:108px minmax(0,1fr);gap:12px;background:var(--card);border-radius:16px;padding:12px;margin-bottom:10px}
 .pimg{width:108px;height:136px;object-fit:cover;border-radius:12px;background:#ccc;cursor:pointer}
 .pname{font-size:21px;font-weight:850}
@@ -293,6 +295,7 @@ h2{font-size:18px;margin:20px 2px 8px}
     <div class="bks" id="rBreak"></div>
     <div class="dmeta"><span>Zu zahlen</span><b id="rDue"></b><span>Gegeben</span><b id="rGiven"></b></div>
     <div class="ditems" id="rItems"></div>
+    <button class="undo" id="btnUndo" type="button">Bestellung löschen</button>
   </div>
   <div class="donebar"><button class="big acc" id="btnNext" type="button">Nächster Kunde</button></div>
 </section>
@@ -477,6 +480,16 @@ const Store = (() => {
     if (mode === 'ls') { const list = (lsGet('sales:' + s.day) || []).map(x => x.id === s.id ? s : x); return lsSet('sales:' + s.day, list); }
     mem.sales[s.id] = s;
   }
+  async function delSale(s) {
+    if (mode === 'idb') { const t = db.transaction('sales', 'readwrite', {durability: 'strict'}); t.objectStore('sales').delete(s.id); return new Promise((res, rej) => { t.oncomplete = () => res(); t.onerror = t.onabort = () => rej(t.error); }); }
+    if (mode === 'ls') {
+      const list = (lsGet('sales:' + s.day) || []).filter(x => x.id !== s.id);
+      if (list.length) return lsSet('sales:' + s.day, list);
+      localStorage.removeItem(LS + 'sales:' + s.day);
+      return lsSet('days', (lsGet('days') || []).filter(d => d !== s.day));
+    }
+    delete mem.sales[s.id];
+  }
   async function salesByDay(day) {
     if (mode === 'idb') return rq(os('sales', 'readonly').index('day').getAll(day));
     if (mode === 'ls') return lsGet('sales:' + day) || [];
@@ -497,7 +510,7 @@ const Store = (() => {
     if (mode === 'ls') return (lsGet('days') || []).flatMap(d => lsGet('sales:' + d) || []);
     return Object.values(mem.sales);
   }
-  return {open, get, set, del, addSale, putSale, salesByDay, days, allSales, mode: () => mode};
+  return {open, get, set, del, addSale, putSale, delSale, salesByDay, days, allSales, mode: () => mode};
 })();
 
 /* ---------- Zustand ---------- */
@@ -529,6 +542,10 @@ async function ensureToday() {
   }
 }
 const nextNo = () => S.todaySales.reduce((m, s) => Math.max(m, s.no || 0), 0) + 1;
+async function deleteSale(s) {
+  await Store.delSale(s);
+  for (const arr of new Set([S.todaySales, S.ovSales])) { const i = arr.findIndex(x => x.id === s.id); if (i >= 0) arr.splice(i, 1); }
+}
 
 /* ---------- Navigation (Zurück-Taste des Handys funktioniert) ---------- */
 const SCREENS = ['kasse', 'zahlen', 'fertig', 'uebersicht', 'einstellungen'];
@@ -783,6 +800,20 @@ function renderResult(s) {
   $('#rGiven').textContent = eur(s.given);
   $('#rItems').textContent = s.items.map(i => `${i.qty} × ${i.name}`).join(', ');
 }
+$('#btnUndo').addEventListener('click', async () => {
+  const c = S.co;
+  if (locked() || S.screen !== 'fertig' || !c || !c.sale || c.undoing) return;
+  const s = c.sale;
+  const ok = await confirmBox(`Bestellung Nr. ${s.no} über ${eur(s.total)} löschen? Sie zählt dann nicht zum Umsatz. Die Artikel kommen zurück in die Bestellung, damit du sie korrigieren kannst.`, 'Löschen', true);
+  if (!ok || S.screen !== 'fertig' || S.co !== c) return;
+  c.undoing = true;
+  try { await deleteSale(s); } catch (err) { c.undoing = false; storeErr(); return; }
+  for (const it of s.items) if (prod(it.id)) S.cart[it.id] = (S.cart[it.id] || 0) + it.qty;
+  saveCart();
+  S.co = null; S.leaving = true;
+  goBack();
+  toast(`Bestellung Nr. ${s.no} gelöscht`);
+});
 $('#btnNext').addEventListener('click', () => {
   if (locked() || S.screen !== 'fertig') return;
   S.co = null; S.leaving = true;
@@ -835,7 +866,7 @@ function renderOverview(openId) {
           <tr class="muted"><td colspan="2">Rückgeld</td><td class="r">${eur(s.change)}</td></tr>
           <tr class="muted"><td colspan="3">${dateStr(s.ts)}, ${timeStr(s.ts)} Uhr${s.voided ? ' · <span class="vtag">storniert</span>' : ''}</td></tr>
         </table>
-        <div class="orow"><button type="button" class="btn ${s.voided ? 'light' : 'red'}" data-void="${esc(s.id)}">${s.voided ? 'Storno zurücknehmen' : 'Stornieren'}</button></div>
+        <div class="orow"><button type="button" class="btn ${s.voided ? 'light' : 'red'}" data-void="${esc(s.id)}">${s.voided ? 'Storno zurücknehmen' : 'Stornieren'}</button><button type="button" class="btn del" data-delsale="${esc(s.id)}">Löschen</button></div>
       </div>
     </details>`).join('') : '<p class="empty">An diesem Tag gibt es noch keine Verkäufe.</p>';
 }
@@ -843,6 +874,16 @@ $('#daySel').addEventListener('change', e => loadOverview(e.target.value));
 $('#dayPrev').addEventListener('click', () => { const i = S.days.indexOf(S.ovDay); if (i < S.days.length - 1) loadOverview(S.days[i + 1]); });
 $('#dayNext').addEventListener('click', () => { const i = S.days.indexOf(S.ovDay); if (i > 0) loadOverview(S.days[i - 1]); });
 $('#ovList').addEventListener('click', async e => {
+  const d = e.target.closest('[data-delsale]');
+  if (d) {
+    const s = S.ovSales.find(x => x.id === d.dataset.delsale); if (!s) return;
+    const ok = await confirmBox(`Bestellung Nr. ${s.no} über ${eur(s.total)} endgültig löschen? Sie verschwindet komplett aus Verlauf und Umsatz. Das lässt sich nicht rückgängig machen.`, 'Endgültig löschen', true);
+    if (!ok) return;
+    try { await deleteSale(s); } catch (err) { storeErr(); return; }
+    renderOverview(); renderTodayInfo();
+    toast(`Bestellung Nr. ${s.no} gelöscht`);
+    return;
+  }
   const b = e.target.closest('[data-void]'); if (!b) return;
   const s = S.ovSales.find(x => x.id === b.dataset.void); if (!s) return;
   const ok = await confirmBox(s.voided
