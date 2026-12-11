@@ -1,6 +1,6 @@
 # Kasse
 
-Offline-Kassen-App (PWA) für einen Verkaufsstand mit vier Produkten: Hotdog, Falafel, Sahlab, Pommes.
+Offline-Kassen-App (PWA) für einen Verkaufsstand. Startsortiment: Hotdog, Falafel, Sahlab, Pommes, Capri-Sonne, Fanta, Cola, Spezi. Produkte sind in den Einstellungen änderbar.
 Barzahlung mit antippbaren Scheinen und Münzen oder Zahlenfeld, Rückgeldanzeige, Verlauf und Tagesübersicht.
 Alle Verkäufe, Preise und eigenen Bilder bleiben lokal auf dem Gerät (IndexedDB). Nach dem ersten Laden läuft die App ohne Internet.
 
