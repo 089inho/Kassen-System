@@ -1,9 +1,9 @@
 {
  "pos": {
-  "hotdog": "50% 50%",
+  "hotdog": "50% 45%",
   "falafel": "50% 50%",
-  "sahlab": "50% 55%",
-  "pommes": "50% 50%",
+  "sahlab": "50% 45%",
+  "pommes": "55% 50%",
   "caprisonne": "50% 50%",
   "fanta": "50% 50%",
   "cola": "50% 50%",
@@ -17,7 +17,7 @@
    "l": "CC BY 2.0",
    "lu": "https://creativecommons.org/licenses/by/2.0/deed.de",
    "u": "https://commons.wikimedia.org/wiki/File:Hotdog_-_Evan_Swigart.jpg",
-   "n": "zugeschnitten"
+   "n": "freigestellt, Hintergrund und Farben angepasst"
   },
   {
    "p": "Falafel",
@@ -25,16 +25,17 @@
    "a": "Benoît Prieur",
    "l": "CC0",
    "lu": "https://creativecommons.org/publicdomain/zero/1.0/deed.de",
-   "u": "https://commons.wikimedia.org/wiki/File:Falafel_from_Carousel_Restaurant_Hollywood_July_2022.jpg"
+   "u": "https://commons.wikimedia.org/wiki/File:Falafel_from_Carousel_Restaurant_Hollywood_July_2022.jpg",
+   "n": "Farben angepasst"
   },
   {
    "p": "Sahlab",
-   "t": "Cup of Sahlep in tearoom in Třebíč",
-   "a": "Frettie",
-   "l": "CC BY 3.0",
-   "lu": "https://creativecommons.org/licenses/by/3.0/deed.de",
-   "u": "https://commons.wikimedia.org/wiki/File:Cup_of_Sahlep_in_tearoom_in_T%C5%99eb%C3%AD%C4%8D,_T%C5%99eb%C3%AD%C4%8D_District.jpg",
-   "n": "zugeschnitten"
+   "t": "Sahlab with crushed pistachio and cinnamon",
+   "a": "Maor X",
+   "l": "CC BY-SA 4.0",
+   "lu": "https://creativecommons.org/licenses/by-sa/4.0/deed.de",
+   "u": "https://commons.wikimedia.org/wiki/File:Sahlab_with_crushed_pistachio_and_cinnamon.jpg",
+   "n": "zugeschnitten, Farben angepasst"
   },
   {
    "p": "Pommes",
@@ -42,7 +43,8 @@
    "a": "StockSnap",
    "l": "CC0",
    "lu": "https://creativecommons.org/publicdomain/zero/1.0/deed.de",
-   "u": "https://commons.wikimedia.org/wiki/File:French_Fries.JPG"
+   "u": "https://commons.wikimedia.org/wiki/File:French_Fries.JPG",
+   "n": "Farben angepasst"
   },
   {
    "p": "Capri-Sonne",
@@ -51,7 +53,7 @@
    "l": "CC BY-SA 4.0",
    "lu": "https://creativecommons.org/licenses/by-sa/4.0/deed.de",
    "u": "https://commons.wikimedia.org/wiki/File:Capri_Sun_pouch_standing.jpg",
-   "n": "zugeschnitten"
+   "n": "zugeschnitten, Farben angepasst"
   },
   {
    "p": "Fanta",
@@ -60,7 +62,7 @@
    "l": "CC BY-SA 4.0",
    "lu": "https://creativecommons.org/licenses/by-sa/4.0/deed.de",
    "u": "https://commons.wikimedia.org/wiki/File:Fanta_%D0%B2_%D1%81%D1%82%D0%B0%D0%BA%D0%B0%D0%BD%D0%B5.jpg",
-   "n": "zugeschnitten"
+   "n": "freigestellt, Hintergrund geändert"
   },
   {
    "p": "Cola",
@@ -68,7 +70,8 @@
    "a": "Alumnum",
    "l": "gemeinfrei",
    "lu": "https://commons.wikimedia.org/wiki/File:Coca-Cola_lata.jpg",
-   "u": "https://commons.wikimedia.org/wiki/File:Coca-Cola_lata.jpg"
+   "u": "https://commons.wikimedia.org/wiki/File:Coca-Cola_lata.jpg",
+   "n": "Farben angepasst"
   },
   {
    "p": "Spezi",
@@ -76,7 +79,8 @@
    "a": "Viceskeeni2",
    "l": "CC0",
    "lu": "https://creativecommons.org/publicdomain/zero/1.0/deed.de",
-   "u": "https://commons.wikimedia.org/wiki/File:Spezi_in_nem_glas.jpg"
+   "u": "https://commons.wikimedia.org/wiki/File:Spezi_in_nem_glas.jpg",
+   "n": "Farben angepasst"
   }
  ]
 }
