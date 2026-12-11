@@ -1,5 +1,5 @@
 // Offline-Speicher der Kassen-App. Version ändert sich bei jedem Update automatisch.
-const CACHE = 'kasse-2d77308564';
+const CACHE = 'kasse-003e9df18b';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
